@@ -1,4 +1,6 @@
 using Microsoft.TypeSpec.Generator.Customizations;
+using System.ClientModel.Primitives;
+using System.Collections.Generic;
 using System.IO;
 
 namespace OpenAI.Files;
@@ -8,6 +10,8 @@ namespace OpenAI.Files;
 [CodeGenSuppress("InternalFileUploadOptions", typeof(Stream), typeof(FileUploadPurpose))]
 internal partial class InternalFileUploadOptions
 {
+    private protected IDictionary<string, global::System.BinaryData> _additionalBinaryDataProperties;
+
     // CUSTOM:
     // - Made internal. This value comes from a parameter on the client method.
     // - Added setter.
@@ -29,6 +33,12 @@ internal partial class InternalFileUploadOptions
     /// <summary> Initializes a new instance of <see cref="InternalFileUploadOptions"/> for deserialization. </summary>
     public InternalFileUploadOptions()
     {
+    }
+
+    internal IDictionary<string, global::System.BinaryData> SerializedAdditionalRawData
+    {
+        get => _additionalBinaryDataProperties;
+        set => _additionalBinaryDataProperties = value;
     }
 
     internal MultiPartFormDataBinaryContent ToMultipartContent(Stream file, string filename)

@@ -172,26 +172,6 @@ namespace OpenAI.Audio
                 }
                 writer.WriteEndArray();
             }
-            // Plugin customization: remove options.Format != "W" check
-            if (_additionalBinaryDataProperties != null)
-            {
-                foreach (var item in _additionalBinaryDataProperties)
-                {
-                    if (ModelSerializationExtensions.IsSentinelValue(item.Value))
-                    {
-                        continue;
-                    }
-                    writer.WritePropertyName(item.Key);
-#if NET6_0_OR_GREATER
-                    writer.WriteRawValue(item.Value);
-#else
-                    using (JsonDocument document = JsonDocument.Parse(item.Value))
-                    {
-                        JsonSerializer.Serialize(writer, document.RootElement);
-                    }
-#endif
-                }
-            }
         }
 
         AudioTranscriptionOptions IJsonModel<AudioTranscriptionOptions>.Create(ref Utf8JsonReader reader, ModelReaderWriterOptions options) => JsonModelCreateCore(ref reader, options);
@@ -226,7 +206,6 @@ namespace OpenAI.Audio
             AudioTranscriptionChunkingStrategy chunkingStrategy = default;
             IList<string> knownSpeakerNames = default;
             IList<string> knownSpeakerReferenceUris = default;
-            IDictionary<string, BinaryData> additionalBinaryDataProperties = new ChangeTrackingDictionary<string, BinaryData>();
             foreach (var prop in element.EnumerateObject())
             {
                 if (prop.NameEquals("file"u8))
@@ -364,8 +343,6 @@ namespace OpenAI.Audio
                     knownSpeakerReferenceUris = array;
                     continue;
                 }
-                // Plugin customization: remove options.Format != "W" check
-                additionalBinaryDataProperties.Add(prop.Name, BinaryData.FromString(prop.Value.GetRawText()));
             }
             return new AudioTranscriptionOptions(
                 @file,
@@ -379,8 +356,7 @@ namespace OpenAI.Audio
                 stream,
                 chunkingStrategy,
                 knownSpeakerNames ?? new ChangeTrackingList<string>(),
-                knownSpeakerReferenceUris ?? new ChangeTrackingList<string>(),
-                additionalBinaryDataProperties);
+                knownSpeakerReferenceUris ?? new ChangeTrackingList<string>());
         }
     }
 }

@@ -3,31 +3,33 @@
 #nullable disable
 
 using System;
-using System.Collections.Generic;
+using System.ClientModel;
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
 
 namespace OpenAI.Files
 {
     internal partial class InternalAddUploadPartRequest
     {
-        private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+        [Experimental("SCME0004")]
+        public InternalAddUploadPartRequest(string dataPath)
+        {
+            Data = new FileBinaryContent(dataPath);
+        }
 
+        [Experimental("SCME0004")]
+        public InternalAddUploadPartRequest(Stream data)
+        {
+            Data = new FileBinaryContent(data);
+        }
+
+        [Experimental("SCME0004")]
         public InternalAddUploadPartRequest(BinaryData data)
         {
-            Data = data;
+            Data = new FileBinaryContent(data);
         }
 
-        internal InternalAddUploadPartRequest(BinaryData data, IDictionary<string, BinaryData> additionalBinaryDataProperties)
-        {
-            Data = data;
-            _additionalBinaryDataProperties = additionalBinaryDataProperties;
-        }
-
-        public BinaryData Data { get; }
-
-        internal IDictionary<string, BinaryData> SerializedAdditionalRawData
-        {
-            get => _additionalBinaryDataProperties;
-            set => _additionalBinaryDataProperties = value;
-        }
+        [Experimental("SCME0004")]
+        public FileBinaryContent Data { get; }
     }
 }

@@ -1,7 +1,9 @@
 using Microsoft.TypeSpec.Generator.Customizations;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using OpenAI;
 
 namespace OpenAI.Images;
 
@@ -11,6 +13,38 @@ namespace OpenAI.Images;
 [CodeGenSuppress(nameof(ImageEditOptions), typeof(BinaryData), typeof(string))]
 public partial class ImageEditOptions
 {
+    private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+
+    /// <summary> Initializes a new instance of <see cref="ImageEditOptions"/>. </summary>
+    public ImageEditOptions()
+    {
+    }
+
+    internal ImageEditOptions(BinaryData image, string prompt, BinaryData mask, GeneratedImageBackground? background, InternalCreateImageEditRequestModel? model, long? n, GeneratedImageSize? size, GeneratedImageFormat? responseFormat, GeneratedImageFileFormat? outputFileFormat, int? outputCompressionFactor, string endUserId, ImageInputFidelity? inputFidelity, bool? stream, int? partialImages, GeneratedImageQuality? quality)
+    {
+        Image = image;
+        Prompt = prompt;
+        Mask = mask;
+        Background = background;
+        Model = model;
+        N = n;
+        Size = size;
+        ResponseFormat = responseFormat;
+        OutputFileFormat = outputFileFormat;
+        OutputCompressionFactor = outputCompressionFactor;
+        EndUserId = endUserId;
+        InputFidelity = inputFidelity;
+        Stream = stream;
+        PartialImages = partialImages;
+        Quality = quality;
+    }
+
+    internal IDictionary<string, BinaryData> SerializedAdditionalRawData
+    {
+        get => _additionalBinaryDataProperties;
+        set => _additionalBinaryDataProperties = value;
+    }
+
     // CUSTOM: Made internal. The model is specified by the client.
     [CodeGenMember("Model")]
     internal InternalCreateImageEditRequestModel? Model { get; set; }

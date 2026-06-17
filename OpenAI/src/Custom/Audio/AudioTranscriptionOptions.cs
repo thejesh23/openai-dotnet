@@ -12,6 +12,8 @@ namespace OpenAI.Audio;
 [CodeGenSuppress(nameof(AudioTranscriptionOptions), typeof(BinaryData), typeof(InternalCreateTranscriptionRequestModel))]
 public partial class AudioTranscriptionOptions
 {
+    private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+
     // CUSTOM: Made internal. This value comes from a parameter on the client method.
     internal BinaryData File { get; }
 
@@ -60,6 +62,12 @@ public partial class AudioTranscriptionOptions
     // CUSTOM: Internal in favor of [Flags] enumeration value.
     [CodeGenMember("Include")]
     internal IList<InternalTranscriptionInclude> InternalInclude { get; }
+
+    internal IDictionary<string, BinaryData> SerializedAdditionalRawData
+    {
+        get => _additionalBinaryDataProperties;
+        set => _additionalBinaryDataProperties = value;
+    }
 
     internal MultiPartFormDataBinaryContent ToMultipartContent(Stream audio, string audioFilename)
     {

@@ -1,5 +1,6 @@
 using Microsoft.TypeSpec.Generator.Customizations;
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace OpenAI.Images;
@@ -10,6 +11,29 @@ namespace OpenAI.Images;
 [CodeGenSuppress(nameof(ImageVariationOptions), typeof(BinaryData))]
 public partial class ImageVariationOptions
 {
+    private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+
+    /// <summary> Initializes a new instance of <see cref="ImageVariationOptions"/>. </summary>
+    public ImageVariationOptions()
+    {
+    }
+
+    internal ImageVariationOptions(BinaryData image, InternalCreateImageVariationRequestModel? model, long? n, GeneratedImageFormat? responseFormat, GeneratedImageSize? size, string endUserId)
+    {
+        Image = image;
+        Model = model;
+        N = n;
+        ResponseFormat = responseFormat;
+        Size = size;
+        EndUserId = endUserId;
+    }
+
+    internal IDictionary<string, BinaryData> SerializedAdditionalRawData
+    {
+        get => _additionalBinaryDataProperties;
+        set => _additionalBinaryDataProperties = value;
+    }
+
     // CUSTOM: Made internal. The model is specified by the client.
     [CodeGenMember("Model")]
     internal InternalCreateImageVariationRequestModel? Model { get; set; }

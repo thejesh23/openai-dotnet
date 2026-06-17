@@ -10,6 +10,8 @@ namespace OpenAI.Audio;
 [CodeGenSuppress(nameof(AudioTranslationOptions), typeof(BinaryData), typeof(InternalCreateTranslationRequestModel))]
 public partial class AudioTranslationOptions
 {
+    private protected IDictionary<string, BinaryData> _additionalBinaryDataProperties;
+
     // CUSTOM: Made internal. This value comes from a parameter on the client method.
     internal BinaryData File { get; }
 
@@ -17,6 +19,26 @@ public partial class AudioTranslationOptions
     // - Made internal. The model is specified by the client.
     // - Added setter.
     internal InternalCreateTranslationRequestModel Model { get; set; }
+
+    /// <summary> Initializes a new instance of <see cref="AudioTranslationOptions"/>. </summary>
+    public AudioTranslationOptions()
+    {
+    }
+
+    internal AudioTranslationOptions(BinaryData file, InternalCreateTranslationRequestModel model, string prompt, AudioTranslationFormat? responseFormat, float? temperature)
+    {
+        File = file;
+        Model = model;
+        Prompt = prompt;
+        ResponseFormat = responseFormat;
+        Temperature = temperature;
+    }
+
+    internal IDictionary<string, BinaryData> SerializedAdditionalRawData
+    {
+        get => _additionalBinaryDataProperties;
+        set => _additionalBinaryDataProperties = value;
+    }
 
     internal MultiPartFormDataBinaryContent ToMultipartContent(Stream audio, string audioFilename)
     {
@@ -37,7 +59,6 @@ public partial class AudioTranslationOptions
 
         return content;
     }
-
     internal AudioTranslationOptions GetClone()
     {
         AudioTranslationOptions copiedOptions = (AudioTranslationOptions)this.MemberwiseClone();
